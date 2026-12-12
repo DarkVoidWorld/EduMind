@@ -1,4 +1,4 @@
-const CACHE="edumind-shell-v4";
+const CACHE="edumind-shell-v5";
 const ASSETS=["./","./index.html","./manifest.json","./css/styles.css","./js/data.js","./js/app.js","./assets/icons/icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
