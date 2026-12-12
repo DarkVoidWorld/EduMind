@@ -10,3 +10,7 @@
 .content-panel sup, .content-panel sub { font-size: .72em; line-height: 0; }
 .lesson-text sup, .callout sup { vertical-align: super; }
 .lesson-text sub, .callout sub { vertical-align: sub; }
+
+
+/* EduMind expanded lesson chapters */
+.lesson-chapter{margin:28px 0;padding:0 0 22px;border-bottom:1px solid var(--line,rgba(128,128,128,.22))}.lesson-chapter h3{margin:0 0 14px;font-size:1.18rem;line-height:1.4}.lesson-chapter p{margin:0 0 16px;line-height:1.95;font-size:1.04rem;white-space:pre-line}.lesson-text{max-width:900px}.lesson-text .lesson-chapter:last-child{border-bottom:0}
