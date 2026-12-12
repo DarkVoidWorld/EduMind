@@ -57,7 +57,7 @@ $$("[data-page]").forEach(b=>b.onclick=()=>navigate(b.dataset.page));
 $$("[data-subject]").forEach(b=>b.onclick=()=>{const id=b.dataset.subject;if(b.dataset.lesson){openLesson(b.dataset.lesson);return}selectedSubject=id;render()});
 $$("[data-lesson]").forEach(b=>b.onclick=()=>openLesson(b.dataset.lesson));
 $$("[data-quiz-subject]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.quizSubject));
-if($("#lessonQuizBtn"))$("#lessonQuizBtn").onclick=()=>{const l=allLessons().find(x=>x.key===selectedLesson);selectedSubject=subjects.find(s=>s.id===l.subjectId);page="practice";render();startQuiz(selectedSubject.id)};
+if($("#lessonQuizBtn"))$("#lessonQuizBtn").onclick=()=>{const l=allLessons().find(x=>x.key===selectedLesson);if(!l){toast("Урок не найден. Открой его ещё раз.");return}const subjectId=l.subjectId;page="practice";selectedLesson=null;selectedSubject=null;render();startQuiz(subjectId)};
 if($("#saveLessonBtn"))$("#saveLessonBtn").onclick=()=>{const p=profile();if(!p.saved.includes(selectedLesson))updateProfile({saved:[...p.saved,selectedLesson]});toast("Урок добавлен в избранное")};
 if($("#tutorForm"))$("#tutorForm").onsubmit=e=>{e.preventDefault();$("#tutorAnswer").innerHTML=tutorAnswer($("#tutorQuestion").value,$("#tutorLevel").value,$("#tutorStyle").value);bindPage()};
 $$(".suggestion").forEach(b=>b.onclick=()=>{$("#tutorQuestion").value=b.dataset.question;$("#tutorForm").requestSubmit()});
@@ -67,10 +67,10 @@ $$("[data-delete-note]").forEach(b=>b.onclick=()=>{updateProfile({notes:profile(
 if($("#profileForm"))$("#profileForm").onsubmit=e=>{e.preventDefault();updateProfile({name:$("#profileName").value.trim(),theme:$("#profileTheme").value,studyStage:$("#profileStage").value,studyTrack:$("#profileTrack").value});render();toast("Профиль обновлён")};
 if($("#exportBtn"))$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({email:user.email,profile:profile()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="edumind-my-data.json";a.click();URL.revokeObjectURL(a.href);toast("Экспорт подготовлен")};
 }
-function openLesson(key){selectedLesson=key;const l=allLessons().find(x=>x.key===key);if(!l)return;page="lesson";render();$("#lessonQuizBtn").onclick=()=>{const s=subjects.find(x=>x.id===l.subjectId);page="practice";markLesson(key);selectedLesson=null;render();startQuiz(s.id)};$("#saveLessonBtn").onclick=()=>{const p=profile();if(!p.saved.includes(key))updateProfile({saved:[...p.saved,key]});toast("Урок добавлен в избранное")};}
+function openLesson(key){selectedLesson=key;const l=allLessons().find(x=>x.key===key);if(!l)return;page="lesson";render();$("#lessonQuizBtn").onclick=()=>{const subjectId=l.subjectId;page="practice";markLesson(key);selectedLesson=null;selectedSubject=null;render();startQuiz(subjectId)};$("#saveLessonBtn").onclick=()=>{const p=profile();if(!p.saved.includes(key))updateProfile({saved:[...p.saved,key]});toast("Урок добавлен в избранное")};}
 $("#globalSearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const found=allLessons().filter(l=>(l.title+" "+l.subject+" "+l.body).toLowerCase().includes(q));if(found.length){page="search";selectedLesson=null;$("#pageContent").innerHTML=`${head("Результаты поиска",`Найдено: ${found.length}`)}<div class="lesson-list">${found.map(lessonCard).join("")}</div>`;bindPage()}});
 const originalRender=render;
 function markLesson(key){const p=profile(),arr=p.completed||[];if(!arr.includes(key)){updateProfile({completed:[...arr,key],xp:(p.xp||0)+50});toast("Урок завершён! +50 XP")}else toast("Этот урок уже отмечен как пройденный")}
-document.addEventListener("click",e=>{const t=e.target.closest("#lessonQuizBtn");if(t&&selectedLesson){const key=selectedLesson;markLesson(key)}});
+
 const savedSession=sessionStorage.getItem(SESSION);if(savedSession&&readUsers()[savedSession])showApp();else showAuth();
 })();
